@@ -28,12 +28,21 @@ def get_soup(url):
     return manga_soup
 
 
+
+def safe_select_text(soup, selector, field_name):
+    """Return text for the first CSS match, or None if the layout changed."""
+    nodes = soup.select(selector)
+    if not nodes:
+        logging.warning(f'Could not find {field_name} with selector {selector!r}')
+        return None
+    return nodes[0].text
+
 def parse_soup(soup):
     """ Parse the soup object created with beautiful soup into a dictionary. """
     logging.info('Parsing information from provided soup object...')
     output_dict = {}
 
-    title = soup.select('.releasestitle.tabletitle')[0].text
+    title = safe_select_text(soup, '.releasestitle.tabletitle', 'title') or ''
     output_dict['title'] = title
     logging.debug(f'title is: {title}')
 
